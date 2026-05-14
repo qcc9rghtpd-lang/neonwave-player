@@ -335,19 +335,20 @@ function loadTrack(idx){
     t.url=`${AUDIUS_HOST}/v1/tracks/${t.audiusId}/stream?app_name=${APP_NAME}`;
   }
 
-  // If downloaded track has stale blob URL, restore from Filesystem
+  // If downloaded track has stale/missing blob URL, restore from IndexedDB
   if(t.downloaded && t.filename && (!t.url || t.url.startsWith('blob:'))){
-    if(CapFilesystem){
-      getAudioFileUri(t.filename).then(uri=>{
-        if(uri){
-          t.url=uri;
-          saveTracks();
-          audio.src=uri;
-          audio.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));
-        }
-      });
-      return;
-    }
+    getAudioFileUri(t.filename).then(uri=>{
+      if(uri){
+        t.url=uri;
+        audio.src=uri;
+        audio.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));
+        document.getElementById('vinyl').classList.add('playing');
+        document.getElementById('visualizer').classList.add('playing');
+      } else {
+        showToast('Archivo no encontrado — volvé a descargar');
+      }
+    });
+    return;
   }
 
   audio.src=t.url||'';
@@ -572,18 +573,11 @@ async function downloadFromServer(info){
     if(!r.ok) throw new Error('Error del servidor');
     const blob=await r.blob();
 
-    // Try to save permanently via Capacitor Filesystem
+    // Save permanently via IndexedDB
     const filename=`${info.vid}.mp3`;
-    let audioUrl=null;
-
-    if(CapFilesystem){
-      audioUrl=await saveAudioFile(blob, filename);
-    }
-
-    // Fallback to blob URL if Filesystem not available
-    if(!audioUrl){
-      audioUrl=URL.createObjectURL(blob);
-    }
+    await saveAudioFile(blob, filename);
+    // Create blob URL for immediate playback
+    const audioUrl=URL.createObjectURL(blob);
 
     const existing=S.tracks.findIndex(t=>t.ytId===info.vid);
     const track={
