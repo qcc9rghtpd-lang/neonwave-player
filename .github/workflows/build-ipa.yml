@@ -18,14 +18,20 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Build web app (copy to dist)
+        run: |
+          mkdir -p dist
+          cp index.html dist/index.html
+          cp manifest.json dist/manifest.json || true
+
       - name: Install dependencies
         run: npm install
 
       - name: Install Capacitor CLI
         run: npm install -g @capacitor/cli
 
-      - name: Build web app
-        run: npm run build
+      - name: Capacitor add iOS
+        run: npx cap add ios || true
 
       - name: Capacitor sync iOS
         run: npx cap sync ios
@@ -53,7 +59,7 @@ jobs:
           cp -r build/App.xcarchive/Products/Applications/App.app build/Payload/
           cd build
           zip -r NEONWAVE.ipa Payload
-          echo "✅ IPA generada: build/NEONWAVE.ipa"
+          echo "✅ IPA generada"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
