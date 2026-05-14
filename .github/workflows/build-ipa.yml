@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Build web app (copy to dist)
+      - name: Build web app
         run: |
           mkdir -p dist
           cp index.html dist/index.html
@@ -35,6 +35,14 @@ jobs:
 
       - name: Capacitor sync iOS
         run: npx cap sync ios
+
+      - name: Allow arbitrary loads in Info.plist
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Set :NSAppTransportSecurity:NSAllowsArbitraryLoads true" "$PLIST" || true
+          echo "✅ ATS configured"
 
       - name: Install CocoaPods
         run: |
