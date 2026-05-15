@@ -220,6 +220,28 @@ audio{display:none}
     </div>
     <div class="pl-list" id="plList"></div>
   </div>
+
+  <!-- SETTINGS -->
+  <div class="panel" id="panel-settings">
+    <div class="section-label">Servidor</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px;letter-spacing:1px">URL DEL SERVIDOR (ngrok)</div>
+      <input id="serverUrlInput" type="text" placeholder="https://xxxx.ngrok-free.dev"
+        style="width:100%;padding:10px 14px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Share Tech Mono',monospace;outline:none;margin-bottom:10px;font-size:14px">
+      <div style="display:flex;gap:8px">
+        <button onclick="saveServerUrl()" style="flex:1;padding:10px;border:1px solid rgba(0,245,255,0.3);border-radius:8px;background:rgba(0,245,255,0.08);color:var(--neon-cyan);cursor:pointer;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1px">GUARDAR</button>
+        <button onclick="testServer()" style="flex:1;padding:10px;border:1px solid rgba(0,255,136,0.3);border-radius:8px;background:rgba(0,255,136,0.08);color:var(--neon-green);cursor:pointer;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1px">TESTEAR</button>
+      </div>
+      <div id="serverStatus" style="font-size:11px;color:var(--text-dim);margin-top:10px;letter-spacing:1px">Sin configurar</div>
+    </div>
+    <div class="section-label">Librería</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px">
+      <div style="font-size:12px;color:var(--text-dim);line-height:1.8">
+        <span id="settingsTrackCount">0</span> pistas descargadas<br>
+        <span id="settingsPlCount">0</span> playlists
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- BOTTOM NAV -->
@@ -235,6 +257,9 @@ audio{display:none}
   </button>
   <button class="nav-btn" id="nav-playlists" onclick="switchPanel('playlists')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>LISTAS
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchPanel('settings');loadSettings()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>CONFIG
   </button>
 </nav>
 
@@ -264,7 +289,7 @@ audio{display:none}
 <script>
 // ============ CONSTANTS ============
 const YT_KEY='AIzaSyCZA4-aOx6BAIUpUYy4H_snr41PuEvj6Dk';
-const SERVER_URL='https://encore-blank-guidable.ngrok-free.dev';
+let SERVER_URL=localStorage.getItem('nw_server')||'https://encore-blank-guidable.ngrok-free.dev';
 const AUDIUS_HOST='https://discoveryprovider.audius.co';
 const APP_NAME='NEONWAVE';
 const DEEZER_CORS='https://corsproxy.io/?';
@@ -504,6 +529,7 @@ async function doSearch(){
         <div class="result-actions">
           <button class="action-btn play" id="prev-${esc(id)}" onclick='previewTrack(${info})'>▶ 30s</button>
           <button class="action-btn save" id="dl-${esc(id)}" onclick='downloadTrack(${info})'>⬇ Bajar</button>
+          <div id="prog-${esc(id)}" style="display:none;width:100%;height:2px;background:rgba(0,245,255,0.1);border-radius:1px;margin-top:4px"><div id="progfill-${esc(id)}" style="height:100%;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple));border-radius:1px;width:0%;transition:width 0.3s;box-shadow:0 0 6px var(--neon-cyan)"></div></div>
         </div>
       </div>`;
     }).join('');
@@ -561,10 +587,69 @@ async function doSearch(){
 }
 
 // ============ PLAYBACK ACTIONS ============
+async function getDeezerPreview(title, artist){
+  // Clean title — remove common YouTube suffixes that confuse Deezer
+  const cleanTitle=title
+    .replace(/\(.*?(official|video|audio|lyrics|clip|mv|hd|4k|live|remix|ft\.?.*?)\)/gi,'')
+    .replace(/\[.*?(official|video|audio|lyrics|clip|mv|hd|4k|live|remix|ft\.?.*?)\]/gi,'')
+    .replace(/official\s*(music\s*)?(video|audio)/gi,'')
+    .replace(/\(.*?\)/g,'')
+    .replace(/\[.*?\]/g,'')
+    .trim();
+  const cleanArtist=artist.replace(/VEVO|Official|Music/gi,'').trim();
+  try{
+    const q=`${cleanTitle} ${cleanArtist}`;
+    const url=`${SERVER_URL}/deezer?q=${encodeURIComponent(q)}&limit=3`;
+    console.log('[DEEZER] searching:', cleanTitle);
+    const r=await fetch(url,{headers:{'ngrok-skip-browser-warning':'true'},signal:AbortSignal.timeout(5000)});
+    if(!r.ok) return null;
+    const d=await r.json();
+    const tracks=d.data||[];
+    if(!tracks.length) return null;
+    // Return first result with a preview
+    const match=tracks.find(t=>t.preview);
+    return match?{url:match.preview,thumb:match.album?.cover_medium||'',title:match.title,artist:match.artist?.name||''}:null;
+  }catch(e){
+    return null;
+  }
+}
+
 async function previewTrack(info){
   const btn=document.getElementById('prev-'+info.id);
   if(btn){btn.disabled=true;btn.textContent='⟳...';}
-  showToast('Cargando preview...');
+
+  // Use only the song title — strip YouTube channel names and junk
+  const cleanTitle=info.title
+    .replace(/[(][^)]*[)]/g,'')
+    .replace(/[[^\]]*]/g,'')
+    .replace(/official|video|audio|lyrics|topic/gi,'')
+    .replace(/\s{2,}/g,' ').trim();
+
+  console.log('[DEEZER] searching:', cleanTitle);
+
+  try{
+    const r=await fetch(`${SERVER_URL}/deezer?q=${encodeURIComponent(cleanTitle)}&limit=3`,{
+      headers:{'ngrok-skip-browser-warning':'true'},
+      signal:AbortSignal.timeout(5000)
+    });
+    const d=await r.json();
+    const match=(d.data||[]).find(t=>t.preview);
+    if(match){
+      audio.src=match.preview;
+      audio.play().then(()=>setPlaying(true)).catch(()=>{});
+      document.getElementById('npTitle').textContent=match.title+' [30s]';
+      document.getElementById('npArtist').textContent=match.artist?.name||info.artist;
+      const img=document.getElementById('artImg');
+      const thumb=match.album?.cover_medium||info.thumb;
+      if(thumb){img.src=thumb;img.onload=()=>{img.classList.add('loaded');document.getElementById('artPlaceholder').style.display='none';};}
+      switchPanel('player');
+      if(btn){btn.disabled=false;btn.textContent='▶ 30s';}
+      return;
+    }
+  }catch(e){console.warn('[PREVIEW] Deezer failed:',e.message);}
+
+  // Fallback to server yt-dlp
+  showToast('Cargando desde servidor...');
   try{
     const r=await fetch(SERVER_URL+'/preview',{
       method:'POST',
@@ -574,21 +659,31 @@ async function previewTrack(info){
     });
     if(!r.ok)throw new Error('Error servidor');
     const blob=await r.blob();
-    const url=URL.createObjectURL(blob);
-    audio.src=url;
+    audio.src=URL.createObjectURL(blob);
     audio.play().then(()=>setPlaying(true)).catch(()=>{});
     document.getElementById('npTitle').textContent=info.title+' [30s]';
     document.getElementById('npArtist').textContent=info.artist;
     const img=document.getElementById('artImg');
     if(info.thumb){img.src=info.thumb;img.onload=()=>{img.classList.add('loaded');document.getElementById('artPlaceholder').style.display='none';};}
     switchPanel('player');
-  }catch(e){showToast('Error: '+e.message.slice(0,40));}
+  }catch(e){showToast('Sin preview disponible');}
   finally{if(btn){btn.disabled=false;btn.textContent='▶ 30s';}}
 }
 
 async function downloadTrack(info){
   const btn=document.getElementById('dl-'+info.id);
+  const prog=document.getElementById('prog-'+info.id);
+  const progfill=document.getElementById('progfill-'+info.id);
   if(btn){btn.disabled=true;btn.textContent='⟳ Bajando...';}
+  if(prog)prog.style.display='block';
+
+  // Animate progress while waiting
+  let pct=0;
+  const iv=setInterval(()=>{
+    pct=Math.min(pct+Math.random()*3,90);
+    if(progfill)progfill.style.width=pct+'%';
+  },500);
+
   showToast('Descargando...');
   try{
     const r=await fetch(SERVER_URL+'/download',{
@@ -598,6 +693,8 @@ async function downloadTrack(info){
       signal:AbortSignal.timeout(180000)
     });
     if(!r.ok)throw new Error('Error servidor');
+    clearInterval(iv);
+    if(progfill)progfill.style.width='100%';
     const blob=await r.blob();
     // Save to IndexedDB
     const dbId='yt_'+info.vid;
@@ -614,8 +711,12 @@ async function downloadTrack(info){
     if(existing>=0){S.tracks[existing]=track;loadTrack(existing);}
     else{S.tracks.unshift(track);saveTracks();renderLibrary();loadTrack(0);}
     showToast('✓ '+info.title.slice(0,25));
-  }catch(e){showToast('Error: '+e.message.slice(0,40));}
-  finally{if(btn){btn.disabled=false;btn.textContent='⬇ Bajar';}}
+  }catch(e){clearInterval(iv);if(progfill)progfill.style.width='0%';showToast('Error: '+e.message.slice(0,40));}
+  finally{
+    clearInterval(iv);
+    setTimeout(()=>{if(prog)prog.style.display='none';if(progfill)progfill.style.width='0%';},1000);
+    if(btn){btn.disabled=false;btn.textContent='⬇ Bajar';}
+  }
 }
 
 function playDeezer(info){
@@ -735,6 +836,39 @@ function showToast(msg){const t=document.getElementById('toast');t.textContent=m
 window.addEventListener('online',()=>document.getElementById('statusDot').classList.remove('offline'));
 window.addEventListener('offline',()=>document.getElementById('statusDot').classList.add('offline'));
 if(!navigator.onLine)document.getElementById('statusDot').classList.add('offline');
+
+// ============ SETTINGS ============
+function loadSettings(){
+  document.getElementById('serverUrlInput').value=SERVER_URL;
+  document.getElementById('settingsTrackCount').textContent=S.tracks.filter(t=>t.downloaded).length;
+  document.getElementById('settingsPlCount').textContent=S.playlists.length;
+}
+
+function saveServerUrl(){
+  const url=document.getElementById('serverUrlInput').value.trim().replace(/\/$/,'');
+  if(!url){showToast('Ingresá una URL');return;}
+  SERVER_URL=url;
+  localStorage.setItem('nw_server',url);
+  showToast('✓ URL guardada');
+  testServer();
+}
+
+async function testServer(){
+  const st=document.getElementById('serverStatus');
+  if(st)st.textContent='Conectando...';
+  try{
+    const r=await fetch(SERVER_URL+'/health',{
+      headers:{'ngrok-skip-browser-warning':'true'},
+      signal:AbortSignal.timeout(8000)
+    });
+    const d=await r.json();
+    if(st)st.textContent='✓ Conectado — yt-dlp: '+(d.yt_dlp?'OK':'no encontrado');
+    if(st)st.style.color='var(--neon-green)';
+  }catch(e){
+    if(st)st.textContent='✗ Sin conexión: '+e.message.slice(0,40);
+    if(st)st.style.color='var(--neon-pink)';
+  }
+}
 
 // ============ INIT ============
 initDB().then(()=>{
